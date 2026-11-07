@@ -5,20 +5,15 @@ test_that("reg_distinction works", {
   expect_equal(mean(reg_dis), 1.95, tolerance = 0.01)
 })
 
-set.seed(32)
-reg_dis2 = reg_distinction(vo[c(99, 453), ], ortho, sample_size = 0.5)
+reg_dis2 = reg_distinction(regions_3d, raster_3d)
 
 test_that("reg_distinction works for 3D data", {
-  expect_true(reg_dis2[1] > reg_dis2[2])
+  expect_equal(reg_dis2, sqrt(3) * c(5.5, 5, 9.5))
 })
 
 test_that("reg_distinction modes are identical", {
-  idx = c(99, 453)
-
-  set.seed(32)
-  reg_dis_memory = reg_distinction(vo[idx, ], ortho, sample_size = 0.5, optimize_for = "memory")
-  set.seed(32)
-  reg_dis_speed = reg_distinction(vo[idx, ], ortho, sample_size = 0.5, optimize_for = "speed")
+  reg_dis_memory = reg_distinction(regions_3d, raster_3d, optimize_for = "memory")
+  reg_dis_speed = reg_distinction(regions_3d, raster_3d, optimize_for = "speed")
 
   expect_equal(reg_dis_memory, reg_dis_speed)
 })

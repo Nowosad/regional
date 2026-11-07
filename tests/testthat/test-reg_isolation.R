@@ -5,20 +5,15 @@ test_that("reg_isolation works", {
   expect_equal(mean(reg_iso), 1.95, tolerance = 0.01)
 })
 
-set.seed(32)
-reg_iso2 = reg_isolation(vo[c(304, 295, 308, 326, 331, 285), ], ortho, sample_size = 0.5)
+reg_iso2 = reg_isolation(regions_3d, raster_3d)
 
 test_that("reg_isolation works for 3D data", {
-  expect_true(all(reg_iso2[5] > reg_iso2[4]))
+  expect_equal(reg_iso2, sqrt(3) * c(1, 5, 9))
 })
 
 test_that("reg_isolation modes are identical", {
-  idx = c(304, 295, 308, 326, 331, 285)
-
-  set.seed(32)
-  reg_iso_memory = reg_isolation(vo[idx, ], ortho, sample_size = 0.5, optimize_for = "memory")
-  set.seed(32)
-  reg_iso_speed = reg_isolation(vo[idx, ], ortho, sample_size = 0.5, optimize_for = "speed")
+  reg_iso_memory = reg_isolation(regions_3d, raster_3d, optimize_for = "memory")
+  reg_iso_speed = reg_isolation(regions_3d, raster_3d, optimize_for = "speed")
 
   expect_equal(reg_iso_memory, reg_iso_speed)
 })
