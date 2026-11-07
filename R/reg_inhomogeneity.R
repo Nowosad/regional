@@ -1,9 +1,7 @@
 #' Inhomogeneity
 #'
 #' Inhomogeneity measures a degree of mutual dissimilarity
-#' between values of all cells in a region. This value is between 0 and 1,
-#' where small value indicates that values of all cells in the region
-#' represent consistent patterns so the cluster is pattern-homogeneous.
+#' between values of all cells in a region.
 #'
 #' @param region An object of class `sf` with a `POLYGON` or `MULTIPOLYGON` geometry type
 #' @param raster An object of class SpatRaster (terra)
@@ -44,7 +42,10 @@ reg_inhomogeneity = function(region, raster, dist_fun = "euclidean", sample_size
   for (i in seq_len(length(v))){
     vals_i = terra::extract(raster, v[i], ID = FALSE, raw = TRUE)
     vals_i = sample_region_values(vals_i, sample_size, min_size = 3, replace = TRUE)
-    inh[i] = mean(universal_distance(vals_i, dist_fun = dist_fun, ...), na.rm = na.rm)
+    inh[i] = mean(
+      universal_distance(vals_i, dist_fun = dist_fun, unit = unit, ...),
+      na.rm = na.rm
+    )
   }
   # region$inh = inh
   return(inh)

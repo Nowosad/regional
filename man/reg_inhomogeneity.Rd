@@ -39,9 +39,7 @@ A vector with the inhomogeneity values
 }
 \description{
 Inhomogeneity measures a degree of mutual dissimilarity
-between values of all cells in a region. This value is between 0 and 1,
-where small value indicates that values of all cells in the region
-represent consistent patterns so the cluster is pattern-homogeneous.
+between values of all cells in a region.
 }
 \examples{
 \dontrun{

@@ -46,9 +46,7 @@ A vector with the isolation values
 }
 \description{
 Isolation is an average distance between the focus region
-and all of its neighbors. This value is between 0 and 1,
-where large value indicates that values of the region
-stands out from its surroundings.
+and all of its neighbors.
 }
 \examples{
 \dontrun{

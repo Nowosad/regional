@@ -1,8 +1,6 @@
 #' Distinction
 #'
 #' Distinction is an average distance between the focus region and all of the other regions.
-#' This value is between 0 and 1, where large value indicates that the values in the region
-#' stands out from the other regions.
 #'
 #' @param region An object of class `sf` with a `POLYGON` or `MULTIPOLYGON` geometry type
 #' @param raster An object of class SpatRaster (terra)
@@ -58,7 +56,9 @@ reg_distinction = function(region, raster, dist_fun = "euclidean", sample_size =
     for (j in setdiff(seq_len(n_regions), i)){
       vals_j = get_vals(j)
       vals_j = sample_region_values(vals_j, sample_size)
-      dist_mat = universal_dist_many_many(vals_i, vals_j, dist_fun = dist_fun, ...)
+      dist_mat = universal_dist_many_many(
+        vals_i, vals_j, dist_fun = dist_fun, unit = unit, ...
+      )
       sum_dist = sum_dist + sum(dist_mat, na.rm = na.rm)
       if (na.rm){
         n_elem = n_elem + sum(!is.na(dist_mat))

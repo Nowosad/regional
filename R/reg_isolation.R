@@ -1,9 +1,7 @@
 #' Isolation
 #'
 #' Isolation is an average distance between the focus region
-#' and all of its neighbors. This value is between 0 and 1,
-#' where large value indicates that values of the region
-#' stands out from its surroundings.
+#' and all of its neighbors.
 #'
 #' @param region An object of class `sf` with a `POLYGON` or `MULTIPOLYGON` geometry type
 #' @param raster An object of class SpatRaster (terra)
@@ -64,7 +62,9 @@ reg_isolation = function(region, raster, dist_fun = "euclidean", sample_size = 1
       for (j in neigh_id){
         vals_j = get_vals(j)
         vals_j = sample_region_values(vals_j, sample_size)
-        dist_mat = universal_dist_many_many(vals_i, vals_j, dist_fun = dist_fun, ...)
+        dist_mat = universal_dist_many_many(
+          vals_i, vals_j, dist_fun = dist_fun, unit = unit, ...
+        )
         sum_dist = sum_dist + sum(dist_mat, na.rm = na.rm)
         if (na.rm){
           n_elem = n_elem + sum(!is.na(dist_mat))

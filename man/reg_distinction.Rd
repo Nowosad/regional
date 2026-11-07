@@ -46,8 +46,6 @@ A vector with the distinction values
 }
 \description{
 Distinction is an average distance between the focus region and all of the other regions.
-This value is between 0 and 1, where large value indicates that the values in the region
-stands out from the other regions.
 }
 \examples{
 \dontrun{
