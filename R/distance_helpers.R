@@ -1,14 +1,18 @@
 # Compute pairwise distances within a single matrix; returns a distance vector.
-universal_distance = function(x, dist_fun, ndim, ...){
+universal_distance = function(x, dist_fun, unit, ndim, ...){
+  validate_dist_fun(dist_fun)
   if (dist_fun %in% philentropy::getDistMethods()){
-    di = philentropy::distance(x, method = dist_fun, test.na = FALSE,
-                                     as.dist.obj = TRUE, mute.message = TRUE, ...)
+    return(philentropy::distance(x, method = dist_fun, test.na = FALSE,
+                                 unit = unit, as.dist.obj = TRUE,
+                                 mute.message = TRUE, ...))
+  } else if (dist_fun == "dtw") {
+    require_dtwclust()
+    return(dtw_dist(x, ndim = ndim, ...))
   } else if (requireNamespace("proxy", quietly = TRUE) && dist_fun %in% names(summary(proxy::pr_DB)$names)) {
-    di = as.vector(proxy::dist(x, method = dist_fun, auto_convert_data_frames = FALSE, ...))
-  } else if (requireNamespace("dtwclust", quietly = TRUE) && dist_fun == "dtw"){
-    di = dtw_dist(x, ndim = ndim, ...)
+    return(as.vector(proxy::dist(x, method = dist_fun,
+                                 auto_convert_data_frames = FALSE, ...)))
   }
-  return(di)
+  stop_unsupported_dist_fun(dist_fun)
 }
 # Compute DTW distances for a matrix; returns a distance vector.
 dtw_dist = function(x, ndim, ...){
@@ -18,17 +22,48 @@ dtw_dist = function(x, ndim, ...){
 }
 
 # Compute distances between rows of two matrices; returns a distance matrix.
-universal_dist_many_many = function(x, y, dist_fun, ndim, ...){
+universal_dist_many_many = function(x, y, dist_fun, unit, ndim, ...){
+  validate_dist_fun(dist_fun)
   if (dist_fun %in% philentropy::getDistMethods()){
-    di = philentropy::dist_many_many(x, y,
-                                     method = dist_fun,
-                                     testNA = FALSE, ...)
+    return(philentropy::dist_many_many(x, y,
+                                       method = dist_fun,
+                                       testNA = FALSE, unit = unit, ...))
+  } else if (dist_fun == "dtw") {
+    require_dtwclust()
+    return(dtw_dist_many_many(x, y, ndim = ndim, ...))
   } else if (requireNamespace("proxy", quietly = TRUE) && dist_fun %in% names(summary(proxy::pr_DB)$names)) {
-    di = proxy_dist_many_many(x, y, method = dist_fun, ...)
-  } else if (requireNamespace("dtwclust", quietly = TRUE) && dist_fun == "dtw"){
-    di = dtw_dist_many_many(x, y, ndim = ndim, ...)
+    return(proxy_dist_many_many(x, y, method = dist_fun, ...))
   }
-  return(di)
+  stop_unsupported_dist_fun(dist_fun)
+}
+
+validate_dist_fun = function(dist_fun) {
+  if (!is.character(dist_fun) || length(dist_fun) != 1 ||
+      is.na(dist_fun) || !nzchar(dist_fun)) {
+    stop("`dist_fun` must be a single, non-empty character string.",
+         call. = FALSE)
+  }
+}
+
+require_dtwclust = function() {
+  if (!requireNamespace("dtwclust", quietly = TRUE)) {
+    stop("`dist_fun = \"dtw\"` requires the optional package `dtwclust`.",
+         call. = FALSE)
+  }
+}
+
+stop_unsupported_dist_fun = function(dist_fun) {
+  stop(
+    sprintf(
+      paste0(
+        "Unsupported `dist_fun`: \"%s\". Use a method from ",
+        "`philentropy::getDistMethods()`, a registered `proxy` method, ",
+        "or \"dtw\"."
+      ),
+      dist_fun
+    ),
+    call. = FALSE
+  )
 }
 
 # Compute proxy distances between rows of two matrices; returns a distance matrix.
